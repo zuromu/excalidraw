@@ -1137,6 +1137,47 @@ describe("stats for multiple elements", () => {
     const newGroupHeight = y2 - y1;
     expect(newGroupHeight).toBeCloseTo(500, 4);
   });
+
+  it("should keep a zero-height group finite when its width changes", () => {
+    const line1 = API.createElement({
+      type: "line",
+      x: 440,
+      y: 365,
+      width: 110,
+      height: 0,
+      points: [pointFrom<LocalPoint>(0, 0), pointFrom<LocalPoint>(110, 0)],
+      groupIds: ["group"],
+      roughness: 0,
+    });
+    const line2 = API.createElement({
+      type: "line",
+      x: 640,
+      y: 365,
+      width: 120,
+      height: 0,
+      points: [pointFrom<LocalPoint>(0, 0), pointFrom<LocalPoint>(120, 0)],
+      groupIds: ["group"],
+      roughness: 0,
+    });
+    API.setElements([line1, line2]);
+    act(() => h.app.selection.select([line1, line2]));
+
+    const width = UI.queryStatsProperty("W")?.querySelector(
+      ".drag-input",
+    ) as HTMLInputElement;
+    expect(width).toBeDefined();
+
+    UI.updateInput(width, "480");
+
+    for (const element of h.elements) {
+      expect(Number.isFinite(element.x)).toBe(true);
+      expect(Number.isFinite(element.y)).toBe(true);
+      expect(Number.isFinite(element.width)).toBe(true);
+      expect(Number.isFinite(element.height)).toBe(true);
+    }
+    const [x1, , x2] = getCommonBounds(h.elements);
+    expect(x2 - x1).toBeCloseTo(480, 4);
+  });
 });
 
 describe("frame resizing behavior", () => {

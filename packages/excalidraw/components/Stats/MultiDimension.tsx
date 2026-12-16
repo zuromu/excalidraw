@@ -148,6 +148,7 @@ const resizeElementInGroup = (
 const resizeGroup = (
   nextWidth: number,
   nextHeight: number,
+  initialWidth: number,
   initialHeight: number,
   aspectRatio: number,
   anchor: GlobalPoint,
@@ -158,14 +159,20 @@ const resizeGroup = (
   scene: Scene,
   renderEnvironment?: RenderEnvironment,
 ) => {
-  // keep aspect ratio for groups
-  if (property === "width") {
-    nextHeight = Math.round((nextWidth / aspectRatio) * 100) / 100;
+  let scale: number;
+  if (initialHeight === 0) {
+    // a flat group has no aspect ratio to keep: scale it by the edited
+    // dimension instead of dividing by zero
+    scale = property === "width" && initialWidth ? nextWidth / initialWidth : 1;
   } else {
-    nextWidth = Math.round(nextHeight * aspectRatio * 100) / 100;
+    // keep aspect ratio for groups
+    if (property === "width") {
+      nextHeight = Math.round((nextWidth / aspectRatio) * 100) / 100;
+    } else {
+      nextWidth = Math.round(nextHeight * aspectRatio * 100) / 100;
+    }
+    scale = nextHeight / initialHeight;
   }
-
-  const scale = nextHeight / initialHeight;
 
   for (let i = 0; i < originalElements.length; i++) {
     const origElement = originalElements[i];
@@ -228,6 +235,7 @@ const handleDimensionChange: DragInputCallbackType<
         resizeGroup(
           nextWidth,
           nextHeight,
+          initialWidth,
           initialHeight,
           aspectRatio,
           pointFrom(x1, y1),
@@ -356,6 +364,7 @@ const handleDimensionChange: DragInputCallbackType<
       resizeGroup(
         nextWidth,
         nextHeight,
+        initialWidth,
         initialHeight,
         aspectRatio,
         pointFrom(x1, y1),
