@@ -3,6 +3,7 @@ import {
   lineSegment,
   lineSegmentIntersectionPoints,
   isLineSegment,
+  segmentsIntersectAt,
 } from "../src/segment";
 
 describe("line-segment intersections", () => {
@@ -23,6 +24,16 @@ describe("line-segment intersections", () => {
     ).toEqual(null);
   });
 });
+describe("segmentsIntersectAt", () => {
+  it("reports an intersection at the start of either segment", () => {
+    const horizontal = lineSegment(pointFrom(0, 0), pointFrom(2, 0));
+    const vertical = lineSegment(pointFrom(1, 0), pointFrom(1, 2));
+
+    expect(segmentsIntersectAt(horizontal, vertical)).toEqual(pointFrom(1, 0));
+    expect(segmentsIntersectAt(vertical, horizontal)).toEqual(pointFrom(1, 0));
+  });
+});
+
 describe("isLineSegment validation", () => {
   it("should return true for a valid segment", () => {
     expect(
