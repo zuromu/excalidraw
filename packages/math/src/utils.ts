@@ -10,8 +10,11 @@ export const round = (
   func: "round" | "floor" | "ceil" = "round",
 ) => {
   const multiplier = Math.pow(10, precision);
+  // the epsilon only corrects floating point error when rounding to nearest;
+  // in ceil mode it pushes exact grid values over the next boundary
+  const epsilon = func === "round" ? Number.EPSILON : 0;
 
-  return Math[func]((value + Number.EPSILON) * multiplier) / multiplier;
+  return Math[func]((value + epsilon) * multiplier) / multiplier;
 };
 
 export const roundToStep = (
