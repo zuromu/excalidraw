@@ -99,7 +99,9 @@ export const SearchMenu = () => {
   const lastSceneNonceRef = useRef<number | undefined>(undefined);
 
   const [focusIndex, setFocusIndex] = useAtom(searchItemInFocusAtom);
-  const elementsMap = app.scene.getNonDeletedElementsMap();
+  // elements are mutated in place without replacing the elements map, so the
+  // scene nonce is what tells the effect below that the scene has changed
+  const sceneNonce = app.scene.getSceneNonce();
 
   useEffect(() => {
     if (isSearching) {
@@ -107,7 +109,7 @@ export const SearchMenu = () => {
     }
     if (
       searchQuery !== searchedQueryRef.current ||
-      app.scene.getSceneNonce() !== lastSceneNonceRef.current
+      sceneNonce !== lastSceneNonceRef.current
     ) {
       searchedQueryRef.current = null;
       handleSearch(searchQuery, app, (matchItems, index) => {
@@ -134,7 +136,7 @@ export const SearchMenu = () => {
   }, [
     isSearching,
     searchQuery,
-    elementsMap,
+    sceneNonce,
     app,
     setAppState,
     setFocusIndex,

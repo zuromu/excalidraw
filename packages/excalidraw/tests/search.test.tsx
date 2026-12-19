@@ -147,6 +147,41 @@ describe("search", () => {
     });
   });
 
+  it("should update matches when a frame name changes while searching", async () => {
+    const scrollIntoViewMock = jest.fn();
+    window.HTMLElement.prototype.scrollIntoView = scrollIntoViewMock;
+
+    API.setElements([
+      API.createElement({
+        type: "frame",
+      }),
+    ]);
+
+    API.updateElement(h.elements[0] as ExcalidrawFrameLikeElement, {
+      name: "alpha frame",
+    });
+
+    Keyboard.withModifierKeys({ ctrl: true }, () => {
+      Keyboard.keyPress(KEYS.F);
+    });
+
+    const searchInput = await querySearchInput();
+
+    updateTextEditor(searchInput, "alpha");
+
+    await waitFor(() => {
+      expect(h.app.state.searchMatches?.matches.length).toBe(1);
+    });
+
+    API.updateElement(h.elements[0] as ExcalidrawFrameLikeElement, {
+      name: "beta frame",
+    });
+
+    await waitFor(() => {
+      expect(h.app.state.searchMatches).toBeNull();
+    });
+  });
+
   it("should match frame names", async () => {
     const scrollIntoViewMock = jest.fn();
     window.HTMLElement.prototype.scrollIntoView = scrollIntoViewMock;
